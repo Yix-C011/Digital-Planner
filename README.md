@@ -3,7 +3,7 @@
 A personal daily planner web app with a Dark Academia design, precise minute-based
 scheduling, an uploadable cassette-tape music player, and a month/year archive.
 
-**Live demo:** _add your deployed URL here once it's live_
+**Live demo:** https://digital-planner-55oe.onrender.com
 
 ## Features
 
@@ -41,8 +41,8 @@ On first run this creates `planner.db` and a default login:
 - **Username:** `admin`
 - **Password:** `changeme`
 
-Change the password after logging in for the first time (or edit it directly
-in `init_db()` in `app.py` before first run).
+Change the password by editing it directly in `init_db()` in `app.py` before first run. 
+Change Username and Change Password features are not built yet.
 
 ## Project structure
 
