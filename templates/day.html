@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ date_str }} — Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2">
+</head>
+<body>
+    <div class="app-frame">
+        <header>
+            <h1>{{ date_str }}</h1>
+            <a href="{{ url_for('logout') }}">Log out</a>
+        </header>
+
+        <nav class="tabbar">
+            <a href="{{ url_for('planner') }}">Today</a>
+            <a href="{{ url_for('calendar_view') }}" class="active">Calendar</a>
+            <a href="{{ url_for('archive') }}">Archive</a>
+        </nav>
+
+        <div class="card">
+            <h2>Schedule</h2>
+            {% if entries %}
+                <ul class="plain">
+                {% for entry in entries %}
+                    <li class="schedule-row">
+                        <span class="time-chip">{{ entry.start_time|ampm }} &ndash; {{ entry.end_time|ampm }}</span>
+                        <span>{{ entry.title }}</span>
+                        <a href="{{ url_for('edit_entry', entry_id=entry.id) }}">edit</a>
+                        <form method="POST" action="{{ url_for('delete_entry', entry_id=entry.id) }}" style="display:inline">
+                            <button type="submit" class="btn-link">delete</button>
+                        </form>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-note">Nothing scheduled for this day yet.</p>
+            {% endif %}
+            <p style="margin-top:12px;">
+                <a href="{{ url_for('new_entry', date=date_str) }}" class="btn">+ New Schedule Block</a>
+                <a href="{{ url_for('new_entry', date=date_str, note=1) }}" class="btn" style="margin-left:8px;">+ New Note</a>
+            </p>
+        </div>
+
+        {% if notes %}
+        <div class="card">
+            <h2>Notes</h2>
+            {% for n in notes %}
+                <div style="border-left:2px solid var(--forest);padding:4px 10px;margin-bottom:8px;">
+                    <div style="font-family:'Playfair Display',serif;font-size:13px;">{{ n.title }}</div>
+                    {% if n.content %}<div style="font-size:12px;color:var(--ink-dim);">{{ n.content }}</div>{% endif %}
+                    <a href="{{ url_for('edit_entry', entry_id=n.id) }}" style="font-size:12px;">edit</a>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <p><a href="{{ url_for('calendar_view') }}">&larr; Back to Calendar</a></p>
+    </div>
+</body>
+</html>

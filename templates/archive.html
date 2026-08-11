@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Archive — Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2">
+</head>
+<body>
+    <div class="app-frame">
+        <header>
+            <h1>The Archive</h1>
+            <a href="{{ url_for('logout') }}">Log out</a>
+        </header>
+
+        <nav class="tabbar">
+            <a href="{{ url_for('planner') }}">Today</a>
+            <a href="{{ url_for('calendar_view') }}">Calendar</a>
+            <a href="{{ url_for('archive') }}" class="active">Archive</a>
+        </nav>
+
+        {% if sorted_years %}
+            {% for year in sorted_years %}
+                <div class="card">
+                    <h2>{{ year }}</h2>
+                    <div class="shelf">
+                        {% for month in groups[year]|sort %}
+                            {% set month_names = {'01':'January','02':'February','03':'March','04':'April','05':'May','06':'June','07':'July','08':'August','09':'September','10':'October','11':'November','12':'December'} %}
+                            <a href="{{ url_for('archive_month', year=year, month=month) }}" style="text-decoration:none;">
+                                <div class="book">
+                                    <div class="m-name">{{ month_names[month] }}</div>
+                                    <div class="m-count">{{ groups[year][month] }} entries</div>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-note">No entries yet — once you start adding to your planner, they'll show up here by month.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

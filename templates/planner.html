@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Today — Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2">
+</head>
+<body>
+    <div class="app-frame">
+        <header>
+            <div>
+                <div style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-dim);" id="dateEyebrow"></div>
+                <h1>Today</h1>
+            </div>
+            <div style="text-align:right;">
+                <div class="num" id="clockTime" style="font-family:'Nunito',sans-serif;font-weight:800;font-size:20px;color:var(--gold-dark);">--:--</div>
+                <a href="{{ url_for('logout') }}">Log out</a>
+            </div>
+        </header>
+
+        <nav class="tabbar">
+            <a href="{{ url_for('planner') }}" class="active">Today</a>
+            <a href="{{ url_for('calendar_view') }}">Calendar</a>
+            <a href="{{ url_for('archive') }}">Archive</a>
+        </nav>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Daily quote -->
+        <div class="card" style="border-left:2px solid var(--gold-dark);">
+            <p style="margin:0;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;">"{{ quote }}"</p>
+        </div>
+
+        <!-- Schedule -->
+        <div class="card">
+            <h2>Schedule — {{ today }}</h2>
+            {% if entries %}
+                <ul class="plain">
+                {% for entry in entries %}
+                    <li class="schedule-row">
+                        <span class="time-chip">{{ entry.start_time|ampm }} &ndash; {{ entry.end_time|ampm }}</span>
+                        <span>{{ entry.title }}</span>
+                        <a href="{{ url_for('edit_entry', entry_id=entry.id) }}">edit</a>
+                        <form method="POST" action="{{ url_for('delete_entry', entry_id=entry.id) }}" style="display:inline">
+                            <button type="submit" class="btn-link">delete</button>
+                        </form>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-note">Nothing scheduled for today yet.</p>
+            {% endif %}
+            <p style="margin-top:12px;">
+                <a href="{{ url_for('new_entry') }}" class="btn">+ New Schedule Block</a>
+            </p>
+        </div>
+
+        <!-- Top priorities -->
+        <div class="card">
+            <h2>Top Priorities</h2>
+            {% for task in tasks %}
+                <div class="schedule-row" style="grid-template-columns:auto 1fr auto;">
+                    <form method="POST" action="{{ url_for('toggle_task', task_id=task.id) }}">
+                        <button type="submit" class="btn-link" style="color:var(--forest);">{{ '☑' if task.done else '☐' }}</button>
+                    </form>
+                    <span style="{{ 'text-decoration:line-through;color:var(--ink-dim);' if task.done else '' }}">{{ task.title }}</span>
+                    <form method="POST" action="{{ url_for('delete_task', task_id=task.id) }}">
+                        <button type="submit" class="btn-link">delete</button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="empty-note">No priorities added yet.</p>
+            {% endfor %}
+            <form method="POST" action="{{ url_for('new_task') }}" style="display:flex;gap:8px;margin-top:10px;">
+                <input type="text" name="title" placeholder="Add a priority..." style="flex:1;padding:8px;border:1px solid var(--line);border-radius:3px;background:var(--bg-panel);font-family:'EB Garamond',serif;">
+                <button type="submit" class="btn">Add</button>
+            </form>
+        </div>
+
+        <!-- Reminders -->
+        <div class="card">
+            <h2>Reminders</h2>
+            {% for r in reminders %}
+                <div class="schedule-row" style="grid-template-columns:1fr auto auto;">
+                    <div>
+                        <b>{{ r.title }}</b>
+                        {% if r.due %}<br><span style="font-size:12px;color:var(--ink-dim);">{{ r.due }}</span>{% endif %}
+                    </div>
+                    <span></span>
+                    <form method="POST" action="{{ url_for('delete_reminder', reminder_id=r.id) }}">
+                        <button type="submit" class="btn-link">delete</button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="empty-note">No reminders yet.</p>
+            {% endfor %}
+            <form method="POST" action="{{ url_for('new_reminder') }}" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                <input type="text" name="title" placeholder="Reminder..." required style="flex:2;padding:8px;border:1px solid var(--line);border-radius:3px;background:var(--bg-panel);font-family:'EB Garamond',serif;">
+                <input type="text" name="due" placeholder="Due (optional)" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:3px;background:var(--bg-panel);font-family:'EB Garamond',serif;">
+                <button type="submit" class="btn">Add</button>
+            </form>
+        </div>
+
+        <!-- Cassette / Music -->
+        <div class="card">
+            <h2>Now Playing</h2>
+            {% if now_playing %}
+                <div class="cassette-shell">
+                    <div class="label">
+                        <div class="track">{{ now_playing.title }}</div>
+                        {% if now_playing.artist %}<div class="artist">{{ now_playing.artist }}</div>{% endif %}
+                    </div>
+                    <div class="reels">
+                        <div class="reel" id="reelL"></div>
+                        <div class="reel" id="reelR"></div>
+                    </div>
+                    <div class="tape-window"></div>
+                    <audio controls id="nowPlayingAudio" src="{{ url_for('uploaded_audio', filename=now_playing.filename) }}"></audio>
+                </div>
+            {% else %}
+                <p class="empty-note">No cassette playing yet — pick one below.</p>
+            {% endif %}
+
+            <h2 style="margin-top:16px;">Cassettes</h2>
+            {% for song in songs %}
+                <div class="schedule-row" style="grid-template-columns:1fr auto auto;">
+                    <span><span class="mini-cassette"></span>{{ song.title }}{% if song.artist %} <span style="color:var(--ink-dim);">&mdash; {{ song.artist }}</span>{% endif %}</span>
+                    <form method="POST" action="{{ url_for('play_song', song_id=song.id) }}">
+                        <button type="submit" class="btn-link" style="color:var(--gold-dark);">play</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('delete_song', song_id=song.id) }}">
+                        <button type="submit" class="btn-link">delete</button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="empty-note">No cassettes yet — add a song below.</p>
+            {% endfor %}
+
+            <form method="POST" action="{{ url_for('new_song') }}" enctype="multipart/form-data" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                <input type="text" name="title" placeholder="Song title" required style="flex:1;padding:8px;border:1px solid var(--line);border-radius:3px;background:var(--bg-panel);font-family:'EB Garamond',serif;">
+                <input type="text" name="artist" placeholder="Artist (optional)" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:3px;background:var(--bg-panel);font-family:'EB Garamond',serif;">
+                <input type="file" name="audio_file" accept=".mp3,.wav,.ogg,.m4a,.flac,.aac" required>
+                <button type="submit" class="btn">+ Add cassette</button>
+            </form>
+
+            {% if history %}
+                <h2 style="margin-top:16px;">History</h2>
+                <ul class="plain">
+                {% for h in history %}
+                    <li style="font-size:12px;color:var(--ink-dim);padding:3px 0;">{{ h.title }}{% if h.artist %} &mdash; {{ h.artist }}{% endif %}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        <!-- Notes preview -->
+        <div class="card">
+            <h2>Notes</h2>
+            {% for n in notes %}
+                <div style="border-left:2px solid var(--forest);padding:4px 10px;margin-bottom:8px;">
+                    <div style="font-family:'Playfair Display',serif;font-size:13px;">{{ n.title }}</div>
+                    {% if n.content %}<div style="font-size:12px;color:var(--ink-dim);">{{ n.content[:80] }}{% if n.content|length > 80 %}...{% endif %}</div>{% endif %}
+                </div>
+            {% else %}
+                <p class="empty-note">No notes yet.</p>
+            {% endfor %}
+            <a href="{{ url_for('new_entry', note=1) }}" class="btn">+ New Note</a>
+        </div>
+
+        <!-- Friends & Plans -->
+        <div class="card">
+            <h2>Friends &amp; Plans</h2>
+            {% for p in plans %}
+                <div class="schedule-row" style="grid-template-columns:1fr auto;">
+                    <div>
+                        <b>{{ p.title }}</b>
+                        {% if p.people %}<br><span style="font-size:12px;color:var(--ink-dim);">with {{ p.people }}</span>{% endif %}
+                        {% if p.date %}<span style="font-size:12px;color:var(--ink-dim);"> &middot; {{ p.date }}</span>{% endif %}
+                    </div>
+                    <form method="POST" action="{{ url_for('delete_plan', plan_id=p.id) }}">
+                        <button type="submit" class="btn-link">delete</button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="empty-note">No plans yet.</p>
+            {% endfor %}
+            <form method="POST" action="{{ url_for('new_plan') }}" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                <input type="text" name="title" placeholder="Plan title" required style="flex:1;padding:8px;border:1px solid var(--line);border-radius:3px;background:var(--bg-panel);font-family:'EB Garamond',serif;">
+                <input type="text" name="people" placeholder="With (names)" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:3px;background:var(--bg-panel);font-family:'EB Garamond',serif;">
+                <input type="date" name="date" style="padding:8px;border:1px solid var(--line);border-radius:3px;background:var(--bg-panel);font-family:'EB Garamond',serif;">
+                <button type="submit" class="btn">Add</button>
+            </form>
+            <p class="empty-note" style="margin-top:10px;">Note: "with" is just names for now — real friend accounts come later.</p>
+
+            <h2 style="margin-top:18px;">College Schedule</h2>
+            {% if college_schedule %}
+                <p style="font-size:13px;">
+                    <a href="{{ url_for('view_college_schedule') }}" target="_blank">View uploaded schedule</a>
+                    &nbsp;&middot;&nbsp;
+                    <form method="POST" action="{{ url_for('delete_college_schedule') }}" style="display:inline;">
+                        <button type="submit" class="btn-link">delete</button>
+                    </form>
+                </p>
+            {% else %}
+                <p class="empty-note">Nothing uploaded yet.</p>
+            {% endif %}
+            <form method="POST" action="{{ url_for('upload_college_schedule') }}" enctype="multipart/form-data" style="display:flex;gap:8px;margin-top:8px;">
+                <input type="file" name="schedule_file" accept=".pdf,.png,.jpg,.jpeg" required>
+                <button type="submit" class="btn">Upload</button>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+    function updateClock(){
+        const now = new Date();
+        document.getElementById('clockTime').textContent = now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+        document.getElementById('dateEyebrow').textContent = now.toLocaleDateString([], {weekday:'long', month:'short', day:'numeric'});
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    const npAudio = document.getElementById('nowPlayingAudio');
+    const reelL = document.getElementById('reelL');
+    const reelR = document.getElementById('reelR');
+    if(npAudio && reelL && reelR){
+        npAudio.addEventListener('play', () => { reelL.classList.add('spin'); reelR.classList.add('spin'); });
+        npAudio.addEventListener('pause', () => { reelL.classList.remove('spin'); reelR.classList.remove('spin'); });
+        npAudio.addEventListener('ended', () => { reelL.classList.remove('spin'); reelR.classList.remove('spin'); });
+    }
+    </script>
+</body>
+</html>

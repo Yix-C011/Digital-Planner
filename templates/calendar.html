@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Calendar — Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2">
+</head>
+<body>
+    <div class="app-frame">
+        <header>
+            <h1>Calendar</h1>
+            <a href="{{ url_for('logout') }}">Log out</a>
+        </header>
+
+        <nav class="tabbar">
+            <a href="{{ url_for('planner') }}">Today</a>
+            <a href="{{ url_for('calendar_view') }}" class="active">Calendar</a>
+            <a href="{{ url_for('archive') }}">Archive</a>
+        </nav>
+
+        <div class="card">
+            <div class="cal-nav">
+                <a href="{{ url_for('calendar_view', year=prev_year, month=prev_month) }}">&laquo; prev</a>
+                <h2>{{ month_label }} {{ year }}</h2>
+                <a href="{{ url_for('calendar_view', year=next_year, month=next_month) }}">next &raquo;</a>
+            </div>
+            <table class="cal-grid">
+                <tr>
+                    <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+                </tr>
+                {% for week in weeks %}
+                <tr>
+                    {% for day in week %}
+                        {% if day == 0 %}
+                            <td class="empty"></td>
+                        {% else %}
+                            {% set date_str = "%04d-%02d-%02d"|format(year, month, day) %}
+                            <td class="{{ 'today' if date_str == today_str else '' }}">
+                                <a href="{{ url_for('day_view', date_str=date_str) }}">
+                                    {{ day }}
+                                    {% if counts.get(date_str) %}
+                                        <span class="day-count">{{ counts[date_str] }} entr{{ 'y' if counts[date_str] == 1 else 'ies' }}</span>
+                                    {% endif %}
+                                </a>
+                            </td>
+                        {% endif %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</body>
+</html>

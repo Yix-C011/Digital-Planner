@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ 'Edit' if entry else 'New' }} {{ 'Note' if is_note else 'Entry' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2">
+</head>
+<body>
+    <div class="app-frame">
+        <header>
+            <h1>{{ 'Edit' if entry else 'New' }} {{ 'Note' if is_note else 'Schedule Block' }}</h1>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form class="entry-form" method="POST">
+            <div>
+                <label>Title</label>
+                <input type="text" name="title" value="{{ entry.title if entry else '' }}" required>
+            </div>
+
+            <div>
+                <label>Date</label>
+                <input type="date" name="date" value="{{ entry.date if entry else default_date }}" required>
+            </div>
+
+            {% if not is_note %}
+            <div class="time-row">
+                <div>
+                    <label>Start time</label>
+                    <input type="time" name="start_time" value="{{ entry.start_time if entry else '' }}" required>
+                </div>
+                <div>
+                    <label>End time</label>
+                    <input type="time" name="end_time" value="{{ entry.end_time if entry else '' }}" required>
+                </div>
+            </div>
+            {% else %}
+                <input type="hidden" name="start_time" value="">
+                <input type="hidden" name="end_time" value="">
+                <p class="empty-note">This is a note — it won't show up on your Schedule, just in Notes.</p>
+            {% endif %}
+
+            <div>
+                <label>{{ 'Note' if is_note else 'Details' }}</label>
+                <textarea name="content" placeholder="Write something...">{{ entry.content if entry else '' }}</textarea>
+            </div>
+
+            <button type="submit" class="btn">Save</button>
+        </form>
+        <p style="margin-top:14px;"><a href="{{ url_for('planner') }}">&larr; Back to planner</a></p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ year }}-{{ month }} — Archive</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2">
+</head>
+<body>
+    <div class="app-frame">
+        <header>
+            <h1>{{ year }} / {{ month }}</h1>
+            <a href="{{ url_for('logout') }}">Log out</a>
+        </header>
+
+        <nav class="tabbar">
+            <a href="{{ url_for('planner') }}">Today</a>
+            <a href="{{ url_for('calendar_view') }}">Calendar</a>
+            <a href="{{ url_for('archive') }}" class="active">Archive</a>
+        </nav>
+
+        <div class="card">
+            <h2>Entries</h2>
+            {% if entries %}
+                <ul class="plain">
+                {% for entry in entries %}
+                    <li class="schedule-row">
+                        {% if entry.start_time and entry.end_time %}
+                            <span class="time-chip">{{ entry.start_time|ampm }} &ndash; {{ entry.end_time|ampm }}</span>
+                        {% else %}
+                            <span class="time-chip untimed">note</span>
+                        {% endif %}
+                        <span>{{ entry.date }} &mdash; {{ entry.title }}</span>
+                        <a href="{{ url_for('edit_entry', entry_id=entry.id) }}">edit</a>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-note">Nothing found for this month.</p>
+            {% endif %}
+        </div>
+
+        <p><a href="{{ url_for('archive') }}">&larr; Back to Archive</a></p>
+    </div>
+</body>
+</html>
