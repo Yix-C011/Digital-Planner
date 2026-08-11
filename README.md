@@ -1,4 +1,4 @@
-# The Planner
+# Digital Planner
 
 A personal daily planner web app with a Dark Academia design, precise minute-based
 scheduling, an uploadable cassette-tape music player, and a month/year archive.
@@ -42,7 +42,7 @@ On first run this creates `planner.db` and a default login:
 - **Password:** `changeme`
 
 Change the password after logging in for the first time (or edit it directly
-in `init_db()` in `app.py` before your first run).
+in `init_db()` in `app.py` before first run).
 
 ## Project structure
 

@@ -105,7 +105,7 @@ def logout():
 def planner():
     today = date.today().isoformat()
 
-    # Only entries WITH a time range show in Schedule now — untimed ones are notes, shown separately.
+    # Only entries with a time range show in Schedule
     entries = Entry.query.filter_by(user_id=current_user.id, date=today).filter(
         Entry.start_time.isnot(None)
     ).order_by(Entry.start_time).all()
@@ -138,7 +138,7 @@ def planner():
     )
 
 
-# ---------------- Entries (schedule / notes) ----------------
+# ---------------- Entries (schedule/notes) -----------------------------
 
 @app.route('/entry/new', methods=['GET', 'POST'])
 @login_required
@@ -191,7 +191,7 @@ def delete_entry(entry_id):
     return redirect(url_for('planner'))
 
 
-# ---------------- Tasks (top priorities) ----------------
+# ---------------- Tasks (top priorities) -----------------------------------
 
 @app.route('/task/new', methods=['POST'])
 @login_required
@@ -226,7 +226,7 @@ def delete_task(task_id):
     return redirect(url_for('planner'))
 
 
-# ---------------- Reminders ----------------
+# ---------------- Reminders ----------------------------------
 
 @app.route('/reminder/new', methods=['POST'])
 @login_required
@@ -255,7 +255,7 @@ def delete_reminder(reminder_id):
     return redirect(url_for('planner'))
 
 
-# ---------------- Songs / Cassettes ----------------
+# ---------------- Songs for Cassettes ---------------------------------------
 
 @app.route('/song/new', methods=['POST'])
 @login_required
@@ -352,7 +352,7 @@ def delete_plan(plan_id):
     return redirect(url_for('planner'))
 
 
-# ---------------- College schedule upload ----------------
+# ---------------- College schedule upload ----------------------------------
 
 @app.route('/college-schedule/upload', methods=['POST'])
 @login_required
@@ -366,7 +366,7 @@ def upload_college_schedule():
         return redirect(url_for('planner'))
 
     try:
-        # remove the old one, if any, so we don't pile up files
+        # remove the old one, if any, so it won't pile up files
         if current_user.college_schedule_filename:
             old_path = os.path.join(SCHEDULE_UPLOAD_DIR, current_user.college_schedule_filename)
             if os.path.exists(old_path):

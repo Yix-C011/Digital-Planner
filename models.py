@@ -17,14 +17,12 @@ class Entry(db.Model):
     content = db.Column(db.Text, nullable=True)
     date = db.Column(db.String(20), nullable=False)  # stored as 'YYYY-MM-DD'
 
-    # Optional — when both are set, this entry renders as a precise
-    # schedule block (e.g. 9:15 AM - 10:45 AM) instead of a plain note.
+    # Optional — when both are set, this entry renders as a precise schedule block instead of a plain note.
     start_time = db.Column(db.String(5), nullable=True)  # 'HH:MM', 24hr
     end_time = db.Column(db.String(5), nullable=True)    # 'HH:MM', 24hr
 
-    # This is the key piece: every entry already belongs to a user.
-    # Right now there's only ever one user, but nothing about this model
-    # needs to change when you add real signups later.
+    # Every entry already belongs to a user.
+    # Right now there will only be one user, but nothing about this model will change when adding multi user support later.
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
 
 
@@ -41,7 +39,7 @@ class Reminder(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)
     note = db.Column(db.String(300), nullable=True)
-    due = db.Column(db.String(50), nullable=True)  # free text, e.g. "Aug 11, 11:59 PM"
+    due = db.Column(db.String(50), nullable=True)  # free text, like "Aug 11, 11:59 PM"
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
 
 
@@ -56,7 +54,7 @@ class Song(db.Model):
 
 
 class Plan(db.Model):
-    """A shared plan — 'friends' are free-text names for now, not real accounts."""
+    """A shared plan — 'friends' are free-text names for now, not real accounts yet."""
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)
     people = db.Column(db.String(200), nullable=True)  # e.g. "Mia, Jay"
